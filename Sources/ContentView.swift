@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct PreviewDocument: Identifiable {
     let id = UUID()
@@ -7,7 +8,8 @@ struct PreviewDocument: Identifiable {
 
 struct ContentView: View {
     @State private var activeDocument: PreviewDocument?
-    @State private var statusText = "Generate a creative brief, then preview it with Quick Look."
+    @State private var statusText = "Generate a brief or pick a USDZ model, then preview with Quick Look."
+    @State private var isFileImporterPresented = false
 
     var body: some View {
         NavigationStack {
@@ -15,22 +17,30 @@ struct ContentView: View {
                 GroupBox("What This Demo Does") {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("1. Generates a mini product-idea brief as a local file")
-                        Text("2. Opens the file with Quick Look preview")
-                        Text("3. Lets you share/export from the standard preview UI")
+                        Text("2. Lets you pick a .usdz model file from Files")
+                        Text("3. Opens the selected file in Quick Look")
+                        Text("4. Supports share/export from the standard preview UI")
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
-                Button("Generate And Preview Idea Brief") {
-                    do {
-                        let url = try generateIdeaBrief()
-                        activeDocument = PreviewDocument(url: url)
-                        statusText = "Preview opened for: \(url.lastPathComponent)"
-                    } catch {
-                        statusText = "Failed to generate brief: \(error.localizedDescription)"
+                HStack(spacing: 10) {
+                    Button("Generate Brief Preview") {
+                        do {
+                            let url = try generateIdeaBrief()
+                            activeDocument = PreviewDocument(url: url)
+                            statusText = "Preview opened for: \(url.lastPathComponent)"
+                        } catch {
+                            statusText = "Failed to generate brief: \(error.localizedDescription)"
+                        }
                     }
+                    .buttonStyle(.borderedProminent)
+
+                    Button("Pick USDZ From Files") {
+                        isFileImporterPresented = true
+                    }
+                    .buttonStyle(.bordered)
                 }
-                .buttonStyle(.borderedProminent)
 
                 Text(statusText)
                     .font(.footnote)
@@ -43,7 +53,61 @@ struct ContentView: View {
             .sheet(item: $activeDocument) { doc in
                 QuickLookPreviewView(fileURL: doc.url)
             }
+            .fileImporter(
+                isPresented: $isFileImporterPresented,
+                allowedContentTypes: [.item],
+                allowsMultipleSelection: false
+            ) { result in
+                handleFileImport(result)
+            }
         }
+    }
+
+    private func handleFileImport(_ result: Result<[URL], Error>) {
+        switch result {
+        case .success(let urls):
+            guard let selectedURL = urls.first else {
+                statusText = "No file selected."
+                return
+            }
+
+            do {
+                let previewURL = try prepareUSDZForPreview(from: selectedURL)
+                activeDocument = PreviewDocument(url: previewURL)
+                statusText = "USDZ preview opened for: \(previewURL.lastPathComponent)"
+            } catch {
+                statusText = "Failed to import model: \(error.localizedDescription)"
+            }
+        case .failure(let error):
+            statusText = "File import failed: \(error.localizedDescription)"
+        }
+    }
+
+    private func prepareUSDZForPreview(from pickedURL: URL) throws -> URL {
+        let hasScopedAccess = pickedURL.startAccessingSecurityScopedResource()
+        defer {
+            if hasScopedAccess {
+                pickedURL.stopAccessingSecurityScopedResource()
+            }
+        }
+
+        guard pickedURL.pathExtension.lowercased() == "usdz" else {
+            throw NSError(
+                domain: "QuickLookLab",
+                code: 1001,
+                userInfo: [NSLocalizedDescriptionKey: "Please select a .usdz file."]
+            )
+        }
+
+        let destination = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ModelPreview-\(UUID().uuidString).usdz")
+
+        if FileManager.default.fileExists(atPath: destination.path) {
+            try FileManager.default.removeItem(at: destination)
+        }
+
+        try FileManager.default.copyItem(at: pickedURL, to: destination)
+        return destination
     }
 
     private func generateIdeaBrief() throws -> URL {
