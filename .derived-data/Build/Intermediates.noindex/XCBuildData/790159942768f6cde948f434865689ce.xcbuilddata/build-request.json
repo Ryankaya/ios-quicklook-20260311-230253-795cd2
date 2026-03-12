@@ -1,0 +1,70 @@
+{
+  "buildCommand" : {
+    "command" : "build",
+    "skipDependencies" : false,
+    "style" : "buildOnly"
+  },
+  "configuredTargets" : [
+    {
+      "guid" : "dfafb7baf3a924abc9df8112ddfb1fd76eed0e495365d982dd88cbd35979b844"
+    }
+  ],
+  "containerPath" : "/Users/halilturankaya/Documents/Apps/Weekly Unique iOS Repo/ios-quicklook-20260311-230253-795cd2/QuickLookIdeaPreview.xcodeproj",
+  "continueBuildingAfterErrors" : false,
+  "dependencyScope" : "workspace",
+  "enableIndexBuildArena" : false,
+  "hideShellScriptEnvironment" : false,
+  "parameters" : {
+    "action" : "build",
+    "activeArchitecture" : "undefined_arch",
+    "activeRunDestination" : {
+      "disableOnlyActiveArch" : true,
+      "platform" : "iphoneos",
+      "sdk" : "iphoneos26.2",
+      "sdkVariant" : "iphoneos",
+      "supportedArchitectures" : [
+        "armv4t",
+        "armv5",
+        "armv6",
+        "armv7",
+        "armv7f",
+        "armv7s",
+        "armv7k",
+        "arm64",
+        "arm64e"
+      ],
+      "targetArchitecture" : "undefined_arch"
+    },
+    "arenaInfo" : {
+      "buildIntermediatesPath" : "/Users/halilturankaya/Documents/Apps/Weekly Unique iOS Repo/ios-quicklook-20260311-230253-795cd2/.derived-data/Build/Intermediates.noindex",
+      "buildProductsPath" : "/Users/halilturankaya/Documents/Apps/Weekly Unique iOS Repo/ios-quicklook-20260311-230253-795cd2/.derived-data/Build/Products",
+      "derivedDataPath" : "/Users/halilturankaya/Documents/Apps/Weekly Unique iOS Repo/ios-quicklook-20260311-230253-795cd2/.derived-data",
+      "indexDataStoreFolderPath" : "/Users/halilturankaya/Documents/Apps/Weekly Unique iOS Repo/ios-quicklook-20260311-230253-795cd2/.derived-data/Index.noindex/DataStore",
+      "indexEnableDataStore" : true,
+      "indexPCHPath" : "/Users/halilturankaya/Documents/Apps/Weekly Unique iOS Repo/ios-quicklook-20260311-230253-795cd2/.derived-data/Index.noindex/PrecompiledHeaders",
+      "pchPath" : "/Users/halilturankaya/Documents/Apps/Weekly Unique iOS Repo/ios-quicklook-20260311-230253-795cd2/.derived-data/Build/Intermediates.noindex/PrecompiledHeaders"
+    },
+    "configurationName" : "Debug",
+    "overrides" : {
+      "commandLine" : {
+        "table" : {
+          "CODE_SIGNING_ALLOWED" : "NO"
+        }
+      },
+      "synthesized" : {
+        "table" : {
+          "ACTION" : "build",
+          "ENABLE_PREVIEWS" : "NO",
+          "ENABLE_XOJIT_PREVIEWS" : "YES",
+          "ONLY_ACTIVE_ARCH" : "YES"
+        }
+      }
+    }
+  },
+  "schemeCommand" : "launch",
+  "showNonLoggedProgress" : true,
+  "useDryRun" : false,
+  "useImplicitDependencies" : true,
+  "useLegacyBuildLocations" : false,
+  "useParallelTargets" : true
+}
