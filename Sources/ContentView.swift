@@ -1,160 +1,139 @@
 import SwiftUI
-import UniformTypeIdentifiers
-
-struct PreviewDocument: Identifiable {
-    let id = UUID()
-    let url: URL
-}
 
 struct ContentView: View {
-    @State private var activeDocument: PreviewDocument?
-    @State private var statusText = "Generate a brief or pick a USDZ model, then preview with Quick Look."
-    @State private var isFileImporterPresented = false
-    private let usdzType = UTType(filenameExtension: "usdz") ?? .data
+    @StateObject private var viewModel = QuickLookLabViewModel()
 
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 16) {
-                GroupBox("What This Demo Does") {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("1. Generates a mini product-idea brief as a local file")
-                        Text("2. Lets you pick a .usdz model file from Files")
-                        Text("3. Opens the selected file in Quick Look")
-                        Text("4. Supports share/export from the standard preview UI")
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    heroCard
+                    actionRow
+                    statusCard
+                    recentItemsCard
                 }
-
-                HStack(spacing: 10) {
-                    Button("Generate Brief Preview") {
-                        do {
-                            let url = try generateIdeaBrief()
-                            activeDocument = PreviewDocument(url: url)
-                            statusText = "Preview opened for: \(url.lastPathComponent)"
-                        } catch {
-                            statusText = "Failed to generate brief: \(error.localizedDescription)"
-                        }
-                    }
-                    .buttonStyle(.borderedProminent)
-
-                    Button("Pick USDZ From Files") {
-                        isFileImporterPresented = true
-                    }
-                    .buttonStyle(.bordered)
-                }
-
-                Text(statusText)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-
-                Spacer()
+                .padding(16)
             }
-            .padding()
-            .navigationTitle("Quick Look Lab")
-            .sheet(item: $activeDocument) { doc in
-                QuickLookPreviewView(fileURL: doc.url)
+            .background(backgroundGradient.ignoresSafeArea())
+            .navigationTitle("Quick Look Studio")
+            .sheet(item: $viewModel.activePreview) { preview in
+                QuickLookPreviewSheet(asset: preview) {
+                    viewModel.closePreview()
+                }
             }
             .fileImporter(
-                isPresented: $isFileImporterPresented,
-                allowedContentTypes: [usdzType],
+                isPresented: $viewModel.isFileImporterPresented,
+                allowedContentTypes: [viewModel.usdzType],
                 allowsMultipleSelection: false
             ) { result in
-                handleFileImport(result)
+                viewModel.handleFileImport(result)
             }
         }
     }
 
-    private func handleFileImport(_ result: Result<[URL], Error>) {
-        switch result {
-        case .success(let urls):
-            guard let selectedURL = urls.first else {
-                statusText = "No file selected."
-                return
-            }
+    private var backgroundGradient: LinearGradient {
+        LinearGradient(
+            colors: [
+                Color(uiColor: .systemGroupedBackground),
+                Color(uiColor: .secondarySystemGroupedBackground)
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+    }
 
-            do {
-                let previewURL = try prepareUSDZForPreview(from: selectedURL)
-                activeDocument = PreviewDocument(url: previewURL)
-                statusText = "USDZ preview opened for: \(previewURL.lastPathComponent)"
-            } catch {
-                statusText = "Failed to import model: \(error.localizedDescription)"
+    private var heroCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("3D Preview Workflow")
+                .font(.headline)
+            Text("Use Quick Look to review USDZ models from Files with native preview and sharing. You can also generate a text brief preview for documentation workflows.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(cardBackground(cornerRadius: 14))
+    }
+
+    private var actionRow: some View {
+        HStack(spacing: 10) {
+            Button {
+                viewModel.handleImportUSDZTapped()
+            } label: {
+                Label("Import USDZ", systemImage: "cube.fill")
+                    .frame(maxWidth: .infinity)
             }
-        case .failure(let error):
-            statusText = "File import failed: \(error.localizedDescription)"
+            .buttonStyle(.borderedProminent)
+
+            Button {
+                viewModel.handleGenerateBriefTapped()
+            } label: {
+                Label("Preview Brief", systemImage: "doc.text.magnifyingglass")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
         }
     }
 
-    private func prepareUSDZForPreview(from pickedURL: URL) throws -> URL {
-        let hasScopedAccess = pickedURL.startAccessingSecurityScopedResource()
-        defer {
-            if hasScopedAccess {
-                pickedURL.stopAccessingSecurityScopedResource()
+    private var statusCard: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "info.circle.fill")
+                .foregroundStyle(.blue)
+            Text(viewModel.statusText)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(12)
+        .background(cardBackground(cornerRadius: 12))
+    }
+
+    private var recentItemsCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Recent Previews")
+                .font(.headline)
+
+            if viewModel.recentAssets.isEmpty {
+                Text("No previews yet. Import a USDZ model to get started.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(viewModel.recentAssets) { asset in
+                    HStack(spacing: 10) {
+                        Image(systemName: asset.source == .importedUSDZ ? "cube.transparent.fill" : "doc.text")
+                            .foregroundStyle(asset.source == .importedUSDZ ? .teal : .indigo)
+                            .frame(width: 22)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(asset.url.lastPathComponent)
+                                .font(.subheadline.weight(.medium))
+                                .lineLimit(1)
+                            Text("\(asset.source.rawValue) • \(asset.fileSize)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+
+                        Spacer(minLength: 8)
+
+                        Button("Open") {
+                            viewModel.reopen(asset)
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                    }
+                    .padding(.vertical, 2)
+                }
             }
         }
-
-        guard pickedURL.pathExtension.lowercased() == "usdz" else {
-            throw NSError(
-                domain: "QuickLookLab",
-                code: 1001,
-                userInfo: [NSLocalizedDescriptionKey: "Please select a .usdz file."]
-            )
-        }
-
-        let destination = FileManager.default.temporaryDirectory
-            .appendingPathComponent("ModelPreview-\(UUID().uuidString).usdz")
-
-        if FileManager.default.fileExists(atPath: destination.path) {
-            try FileManager.default.removeItem(at: destination)
-        }
-
-        try FileManager.default.copyItem(at: pickedURL, to: destination)
-
-        guard isLikelyUSDZArchive(fileURL: destination) else {
-            throw NSError(
-                domain: "QuickLookLab",
-                code: 1002,
-                userInfo: [NSLocalizedDescriptionKey: "This file does not look like a valid USDZ package."]
-            )
-        }
-
-#if targetEnvironment(simulator)
-        statusText = "USDZ selected. On Simulator, Quick Look may show text. Use a real iPhone/iPad for 3D/AR rendering."
-#endif
-        return destination
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(cardBackground(cornerRadius: 14))
     }
 
-    private func isLikelyUSDZArchive(fileURL: URL) -> Bool {
-        guard let handle = try? FileHandle(forReadingFrom: fileURL) else {
-            return false
-        }
-        defer {
-            try? handle.close()
-        }
-
-        let data = try? handle.read(upToCount: 4)
-        guard let data, data.count == 4 else {
-            return false
-        }
-
-        // USDZ is a ZIP package; local-file header starts with "PK\003\004".
-        return data[0] == 0x50 && data[1] == 0x4B
-    }
-
-    private func generateIdeaBrief() throws -> URL {
-        let fileName = "IdeaBrief-\(Int(Date().timeIntervalSince1970)).txt"
-        let destination = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
-
-        let lines = [
-            "IDEA BRIEF",
-            "-----------",
-            "Concept: Pocket Neighborhood Time-Bank",
-            "Problem: People need help with small tasks but lack trusted micro-coordination.",
-            "Solution: Exchange 15-minute help sessions (dog walk, tech help, grocery pickup) with local trust scoring.",
-            "MVP: Offer/Request cards + in-app timer + simple completion confirmations.",
-            "Success Metric: Weekly completed exchanges per active neighborhood cluster."
-        ]
-
-        try lines.joined(separator: "\n").write(to: destination, atomically: true, encoding: .utf8)
-        return destination
+    private func cardBackground(cornerRadius: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        return shape
+            .fill(Color(uiColor: .secondarySystemBackground))
+            .overlay(shape.stroke(Color.primary.opacity(0.08), lineWidth: 1))
     }
 }

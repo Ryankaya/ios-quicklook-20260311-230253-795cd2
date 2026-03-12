@@ -3,21 +3,23 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 63;
 	objects = {
 
 /* Begin PBXBuildFile section */
 		3CB83980BACB17DC3B117A1E /* QuickLookIdeaPreviewApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD3464922FE1A17E6A6BB4D6 /* QuickLookIdeaPreviewApp.swift */; };
 		C3F9777C152F071CA476D3CD /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9CC299C3105BB8EDFB053BC /* ContentView.swift */; };
 		CD56369E131756C757398CA7 /* QuickLookPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CCAEDDB095C2AC1BFA584D1 /* QuickLookPreviewView.swift */; };
+		F0A1B2C3D4E5F60718293041 /* QuickLookLabViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A1B2C3D4E5F60718293042 /* QuickLookLabViewModel.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		3884482AA209018A22E11C3E /* QuickLookIdeaPreview.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = QuickLookIdeaPreview.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3884482AA209018A22E11C3E /* QuickLookIdeaPreview.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = QuickLookIdeaPreview.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		59AA097DBDB913B6E25C7FC0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		5CCAEDDB095C2AC1BFA584D1 /* QuickLookPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickLookPreviewView.swift; sourceTree = "<group>"; };
 		A9CC299C3105BB8EDFB053BC /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		AD3464922FE1A17E6A6BB4D6 /* QuickLookIdeaPreviewApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickLookIdeaPreviewApp.swift; sourceTree = "<group>"; };
+		F0A1B2C3D4E5F60718293042 /* QuickLookLabViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickLookLabViewModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -44,6 +46,7 @@
 				59AA097DBDB913B6E25C7FC0 /* Info.plist */,
 				AD3464922FE1A17E6A6BB4D6 /* QuickLookIdeaPreviewApp.swift */,
 				5CCAEDDB095C2AC1BFA584D1 /* QuickLookPreviewView.swift */,
+				F0A1B2C3D4E5F60718293042 /* QuickLookLabViewModel.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -87,7 +90,6 @@
 			);
 			mainGroup = 204F9F89A435652D07564307;
 			minimizedProjectReferenceProxies = 1;
-			preferredProjectObjectVersion = 77;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -104,6 +106,7 @@
 				C3F9777C152F071CA476D3CD /* ContentView.swift in Sources */,
 				3CB83980BACB17DC3B117A1E /* QuickLookIdeaPreviewApp.swift in Sources */,
 				CD56369E131756C757398CA7 /* QuickLookPreviewView.swift in Sources */,
+				F0A1B2C3D4E5F60718293041 /* QuickLookLabViewModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -171,6 +174,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = N3X2H33TR7;
 				INFOPLIST_FILE = Sources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -188,6 +192,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = N3X2H33TR7;
 				INFOPLIST_FILE = Sources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
