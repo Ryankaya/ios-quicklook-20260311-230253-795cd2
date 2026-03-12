@@ -10,6 +10,7 @@ struct ContentView: View {
     @State private var activeDocument: PreviewDocument?
     @State private var statusText = "Generate a brief or pick a USDZ model, then preview with Quick Look."
     @State private var isFileImporterPresented = false
+    private let usdzType = UTType(filenameExtension: "usdz") ?? .data
 
     var body: some View {
         NavigationStack {
@@ -55,7 +56,7 @@ struct ContentView: View {
             }
             .fileImporter(
                 isPresented: $isFileImporterPresented,
-                allowedContentTypes: [.item],
+                allowedContentTypes: [usdzType],
                 allowsMultipleSelection: false
             ) { result in
                 handleFileImport(result)
@@ -107,7 +108,36 @@ struct ContentView: View {
         }
 
         try FileManager.default.copyItem(at: pickedURL, to: destination)
+
+        guard isLikelyUSDZArchive(fileURL: destination) else {
+            throw NSError(
+                domain: "QuickLookLab",
+                code: 1002,
+                userInfo: [NSLocalizedDescriptionKey: "This file does not look like a valid USDZ package."]
+            )
+        }
+
+#if targetEnvironment(simulator)
+        statusText = "USDZ selected. On Simulator, Quick Look may show text. Use a real iPhone/iPad for 3D/AR rendering."
+#endif
         return destination
+    }
+
+    private func isLikelyUSDZArchive(fileURL: URL) -> Bool {
+        guard let handle = try? FileHandle(forReadingFrom: fileURL) else {
+            return false
+        }
+        defer {
+            try? handle.close()
+        }
+
+        let data = try? handle.read(upToCount: 4)
+        guard let data, data.count == 4 else {
+            return false
+        }
+
+        // USDZ is a ZIP package; local-file header starts with "PK\003\004".
+        return data[0] == 0x50 && data[1] == 0x4B
     }
 
     private func generateIdeaBrief() throws -> URL {
